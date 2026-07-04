@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Scam File</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+  :root{
+    --paper: #F1ECDF;
+    --paper-dark: #E4DCC8;
+    --ink: #23291F;
+    --ink-soft: #55584C;
+    --stamp-red: #A8341F;
+    --stamp-green: #3E6B4F;
+    --amber: #C48A2A;
+    --line: #C9BF9E;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Spectral', serif;
+    display:flex;
+    justify-content:center;
+    padding:28px 14px 60px;
+  }
+
+  .folder{
+    width:100%;
+    max-width:680px;
+    background:var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 3px);
+    border:1px solid var(--line);
+    box-shadow: 0 2px 0 var(--line), 0 14px 30px rgba(35,41,31,0.15);
+    position:relative;
+  }
+
+  .tab{
+    position:absolute;
+    top:-22px; left:24px;
+    background:var(--paper-dark);
+    border:1px solid var(--line);
+    border-bottom:none;
+    padding:5px 16px 8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+  }
+
+  .header{
+    padding:38px 32px 20px;
+    border-bottom:2px solid var(--ink);
+  }
+
+  .kicker{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:.18em;
+    color:var(--stamp-red);
+    text-transform:uppercase;
+    margin:0 0 10px;
+  }
+
+  h1{
+    font-size:32px;
+    margin:0 0 8px;
+    font-weight:700;
+    letter-spacing:-.01em;
+  }
+
+  .sub{
+    color:var(--ink-soft);
+    font-size:15px;
+    margin:0;
+    max-width:46ch;
+  }
+
+  .meta-row{
+    display:flex;
+    gap:22px;
+    margin-top:18px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:.04em;
+  }
+
+  .progress-wrap{
+    padding:16px 32px 0;
+  }
+  .progress-track{
+    height:6px;
+    background:var(--paper-dark);
+    border:1px solid var(--line);
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--ink);
+    width:0%;
+    transition:width .35s ease;
+  }
+  .progress-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    color:var(--ink-soft);
+    margin-top:6px;
+    letter-spacing:.08em;
+  }
+
+  .case-area{ padding:26px 32px 34px; position:relative; min-height:340px; }
+
+  .case-number{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:.1em;
+    margin-bottom:10px;
+  }
+
+  .scenario{
+    background:#fff;
+    border:1px solid var(--line);
+    padding:18px 20px;
+    font-size:15.5px;
+    line-height:1.55;
+    margin-bottom:20px;
+    position:relative;
+  }
+  .scenario::before{
+    content:"EXHIBIT";
+    position:absolute;
+    top:-9px; left:16px;
+    background:var(--paper);
+    padding:0 6px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:9px;
+    letter-spacing:.15em;
+    color:var(--amber);
+  }
+
+  .question{
+    font-size:18px;
+    font-weight:600;
+    margin:0 0 18px;
+  }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .option{
+    text-align:left;
+    background:var(--paper-dark);
+    border:1px solid var(--line);
+    padding:13px 16px;
+    font-family:'Spectral', serif;
+    font-size:15px;
+    color:var(--ink);
+    cursor:pointer;
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    transition:background .15s, transform .1s, border-color .15s;
+  }
+  .option:hover:not(:disabled){
+    background:#fff;
+    border-color:var(--ink);
+  }
+  .option:active:not(:disabled){ transform:translateY(1px); }
+
+  .option-letter{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    font-weight:700;
+    color:var(--ink-soft);
+    border:1px solid var(--line);
+    width:22px; height:22px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+    background:var(--paper);
+  }
+
+  .option.correct{
+    background: #E4EEE3;
+    border-color:var(--stamp-green);
+  }
+  .option.correct .option-letter{ border-color:var(--stamp-green); color:var(--stamp-green); }
+
+  .option.incorrect{
+    background:#F3E1DB;
+    border-color:var(--stamp-red);
+  }
+  .option.incorrect .option-letter{ border-color:var(--stamp-red); color:var(--stamp-red); }
+
+  .option:disabled{ cursor:default; }
+
+  .stamp{
+    position:absolute;
+    top:18px; right:26px;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:.06em;
+    padding:6px 14px;
+    border:4px double;
+    text-transform:uppercase;
+    transform:rotate(-9deg) scale(0);
+    opacity:0;
+    pointer-events:none;
+  }
+  .stamp.show{
+    animation: stampdown .32s cubic-bezier(.2,.9,.3,1.2) forwards;
+  }
+  .stamp.right{ color:var(--stamp-green); border-color:var(--stamp-green); }
+  .stamp.wrong{ color:var(--stamp-red); border-color:var(--stamp-red); }
+  @keyframes stampdown{
+    0%{ transform:rotate(-9deg) scale(2.2); opacity:0; }
+    60%{ transform:rotate(-9deg) scale(0.92); opacity:1; }
+    100%{ transform:rotate(-9deg) scale(1); opacity:1; }
+  }
+
+  .explain{
+    margin-top:18px;
+    padding:14px 16px;
+    background:var(--paper-dark);
+    border-left:3px solid var(--ink);
+    font-size:14.5px;
+    line-height:1.55;
+    color:var(--ink);
+    display:none;
+  }
+  .explain.show{ display:block; }
+  .explain b{ color:var(--stamp-red); }
+
+  .footer-row{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:22px;
+  }
+
+  .next-btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    padding:12px 22px;
+    cursor:pointer;
+    display:none;
+  }
+  .next-btn.show{ display:inline-block; }
+  .next-btn:hover{ background:var(--stamp-red); }
+
+  /* Results screen */
+  .results{ display:none; text-align:center; padding:10px 6px 6px; }
+  .results.show{ display:block; }
+
+  .result-stamp{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:.15em;
+    color:var(--stamp-red);
+    margin-bottom:6px;
+  }
+
+  .score-big{
+    font-size:60px;
+    font-weight:700;
+    line-height:1;
+    margin:8px 0 4px;
+  }
+  .score-sub{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    letter-spacing:.08em;
+    margin-bottom:22px;
+  }
+
+  .verdict{
+    font-size:17px;
+    max-width:44ch;
+    margin:0 auto 26px;
+    line-height:1.5;
+  }
+
+  .rules{
+    text-align:left;
+    background:#fff;
+    border:1px solid var(--line);
+    padding:18px 22px;
+    margin-bottom:24px;
+  }
+  .rules h3{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0 0 12px;
+  }
+  .rules li{ margin-bottom:9px; font-size:14.5px; line-height:1.5; }
+
+  .retry-btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--ink);
+    padding:11px 20px;
+    cursor:pointer;
+  }
+  .retry-btn:hover{ background:var(--ink); color:var(--paper); }
+
+  .video-block{
+    text-align:left;
+    margin-top:28px;
+    padding-top:22px;
+    border-top:2px dashed var(--line);
+  }
+  .video-block h3{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0 0 12px;
+  }
+  .video-block video{
+    width:100%;
+    display:block;
+    border:1px solid var(--line);
+    background:#000;
+  }
+
+  @media (max-width: 480px){
+    h1{ font-size:26px; }
+    .header, .case-area, .progress-wrap{ padding-left:20px; padding-right:20px; }
+    .stamp{ font-size:16px; top:12px; right:14px; padding:4px 9px; }
+    .score-big{ font-size:48px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="folder">
+  <div class="tab">Case File No. 2026-0704</div>
+
+  <div class="header">
+    <p class="kicker">Consumer Protection Briefing</p>
+    <h1>The Scam File</h1>
+    <p class="sub">Ten real-world cases. Read the evidence, name the tactic, learn the tell.</p>
+    <div class="meta-row">
+      <span id="metaProgress">CASE 1 OF 10</span>
+      <span id="metaScore">SCORE: 0</span>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label">INVESTIGATION PROGRESS</div>
+  </div>
+
+  <div class="case-area" id="caseArea">
+    <div class="stamp" id="stamp">STAMP</div>
+    <div class="case-number" id="caseNumber">CASE 01</div>
+    <div class="scenario" id="scenario"></div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="explain" id="explain"></div>
+    <div class="footer-row">
+      <button class="next-btn" id="nextBtn">Next Case →</button>
+    </div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="result-stamp" id="resultStamp">CASE CLOSED</div>
+    <div class="score-big" id="scoreBig">0/10</div>
+    <div class="score-sub">CASES CORRECTLY IDENTIFIED</div>
+    <p class="verdict" id="verdict"></p>
+    <div class="rules">
+      <h3>Field Rules — Keep These On You</h3>
+      <ul>
+        <li><b>Urgency is the tell.</b> Real institutions rarely demand you act in the next 10 minutes.</li>
+        <li><b>Payment method is the tell.</b> Gift cards, crypto, and wire transfers are untraceable — that's why scammers ask for them.</li>
+        <li><b>Verify through a channel you chose.</b> Hang up and call the number on the back of your card or the official site, not the one they gave you.</li>
+        <li><b>Nobody legitimate asks for your password, full PIN, or one-time verification code.</b> Ever. Full stop.</li>
+        <li><b>Too good to be true holds up.</b> Unexpected prizes, refunds, or investment returns almost never are.</li>
+      </ul>
+    </div>
+    <button class="retry-btn" id="retryBtn">Reopen the File</button>
+
+    <div class="video-block">
+      <h3>Supplemental Footage</h3>
+      <video controls preload="metadata" playsinline>
+        <source src="scam-file-video.webm" type="video/webm">
+        Your browser doesn't support this video format.
+      </video>
+    </div>
+  </div>
+</div>
+
+<script>
+const cases = [
+  {
+    scenario: "Your phone rings. Caller ID shows your bank's real name and number. The caller says fraud was detected on your account and reads you the last four digits of your card to prove it's really them. They ask you to confirm the one-time code that was just texted to you so they can \"reverse the charge.\"",
+    question: "What's actually happening?",
+    options: [
+      "Caller ID was spoofed and the code they want is the one that lets them into your account",
+      "This is legitimate — banks verify identity this way before reversing charges",
+      "It's a scam, but only because they knew your card digits",
+      "You should give the code since they already proved who they are"
+    ],
+    correct: 0,
+    explain: "Caller ID can be faked to show a bank's real number (called 'spoofing'), and your last four digits are often not secret — they're on receipts and public data breaches. A one-time code exists to authorize a transaction. If you read it out loud, you are approving whatever the scammer is doing in real time. <b>Hang up and call the number on your card.</b>"
+  },
+  {
+    scenario: "An email arrives from \"Amazon Support\" saying a $1,200 order for a laptop just shipped. There's a link to \"cancel this order and get a refund\" if you didn't make the purchase. The email has the Amazon logo and looks professional.",
+    question: "What's the safest first move?",
+    options: [
+      "Click the link immediately since the order needs to be cancelled fast",
+      "Reply to the email asking for more details",
+      "Don't click anything — log into Amazon directly through the app or by typing the URL yourself",
+      "Call the phone number listed in the email"
+    ],
+    correct: 2,
+    explain: "This is a classic phishing setup: fake urgency plus a link that leads to a fake login page designed to steal your password. Logos are trivial to copy. The safe pattern is to never click a link in an unexpected order/account alert — go to the real site or app on your own and check your order history there."
+  },
+  {
+    scenario: "A \"recruiter\" messages you on LinkedIn offering a work-from-home job paying $45/hour. After a short chat interview, they mail you a check for $2,800 to buy \"equipment\" and ask you to deposit it, then wire $2,000 of it to their equipment vendor, keeping the rest as your first paycheck.",
+    question: "This is which kind of scam?",
+    options: [
+      "A legitimate remote job with an unusual onboarding process",
+      "A tax scam",
+      "A romance scam",
+      "A fake check scam — the check will bounce after you've already wired real money"
+    ],
+    correct: 3,
+    explain: "This is the classic <b>fake check / overpayment scam</b>. Banks must let you access deposited funds within a couple of days, but a fraudulent check can take weeks to be discovered as fake. By then, the money you wired out was your own, and you owe the bank for the bounced check. No legitimate employer pays you by having you forward money to a third party."
+  },
+  {
+    scenario: "A pop-up fills your screen with a loud beeping alarm sound: \"WARNING: Your computer is infected with 5 viruses. Call Microsoft Support immediately at 1-800-XXX-XXXX to avoid data loss.\"",
+    question: "What's the right response?",
+    options: [
+      "Call the number — Microsoft monitors computers for viruses this way",
+      "Restart the browser or computer; never call the number or grant remote access to anyone who does this",
+      "Click the pop-up to run the recommended scan",
+      "Enter your Microsoft password to verify your identity to the support agent"
+    ],
+    correct: 1,
+    explain: "Microsoft, Apple, and other companies do not monitor your device and cold-alert you through browser pop-ups. This is a <b>tech support scam</b> designed to panic you into calling a fake help line, which then either charges you for fake \"repairs\" or gets remote access to install real malware. Just close the browser (or force-quit it) and move on."
+  },
+  {
+    scenario: "You get a text: \"Your package could not be delivered due to an incomplete address. Update your details within 24 hours or it will be returned: [link]\" You don't remember ordering anything urgent, but you do have a package coming.",
+    question: "Best next step?",
+    options: [
+      "Ignore the link and check tracking directly on the shipping carrier's official app or website",
+      "Click the link since a package really is coming",
+      "Reply STOP to unsubscribe",
+      "Forward it to friends to warn them"
+    ],
+    correct: 0,
+    explain: "\"Smishing\" (SMS phishing) exploits the fact that almost everyone has a package in transit at any given time, making the message plausible. The fix is the same every time: don't tap links in unsolicited delivery texts. Go directly to the carrier's real tracking page and check status there instead."
+  },
+  {
+    scenario: "Someone you matched with on a dating app three weeks ago says they're deeply in love with you. They're an engineer on an offshore oil rig and can't video call due to \"restricted satellite bandwidth.\" Now their daughter needs emergency surgery and they ask you to send $3,000 via gift cards, promising to pay you back once their next paycheck clears.",
+    question: "Which two details are the biggest red flags?",
+    options: [
+      "The compliment and the fast timeline of falling in love",
+      "The job title and the daughter's illness",
+      "The inability to video call and the request for gift cards",
+      "None of these are red flags — this could happen to anyone"
+    ],
+    correct: 2,
+    explain: "Romance scams reliably combine an excuse to avoid video verification (bandwidth, deployment, time zones) with a payment method that's untraceable and non-refundable — gift cards, wire transfers, or crypto. A genuine partner in a medical emergency would not need cash converted into Amazon or iTunes gift card codes read over the phone."
+  },
+  {
+    scenario: "You receive a voicemail from the \"IRS Criminal Investigation Division\" stating you owe back taxes and a warrant is being issued for your arrest unless you pay immediately using prepaid debit cards, and you must not hang up or discuss this with anyone including your bank.",
+    question: "Why is the instruction not to \"tell anyone\" itself a warning sign?",
+    options: [
+      "It isn't — tax matters are private and should be kept confidential",
+      "Because the IRS requires confidentiality during investigations",
+      "It's meant to protect you from identity theft",
+      "Isolating you from anyone who might tell you it's a scam is a core scam tactic"
+    ],
+    correct: 3,
+    explain: "Real government agencies do not threaten immediate arrest by voicemail, demand prepaid cards, or tell you to keep it secret from your bank. That \"don't tell anyone\" instruction is a manipulation tactic — it's specifically designed to stop you from getting a second opinion that would expose the scam. The IRS initiates contact by mail, not by a threatening phone call."
+  },
+  {
+    scenario: "A \"financial advisor\" you found through an Instagram ad offers a private crypto trading group with \"guaranteed 20% monthly returns, no risk.\" Early on, small test withdrawals work perfectly, building your trust before they ask you to invest your retirement savings.",
+    question: "What is this pattern called, and what's the tell?",
+    options: [
+      "Legitimate high-frequency trading; the tell is the use of crypto",
+      "A pig butchering / investment scam; the tell is the guaranteed high return with zero risk",
+      "A pyramid scheme; the tell is the Instagram ad",
+      "Insider trading; the tell is the private group"
+    ],
+    correct: 1,
+    explain: "No legitimate investment can guarantee high returns with no risk — risk and return are directly linked in real markets. Letting you withdraw a little early (sometimes called \"pig butchering\") is a deliberate trust-building step before the scammer disappears with a much larger deposit. Treat any 'guaranteed' return claim as an automatic red flag."
+  },
+  {
+    scenario: "An elderly relative gets a call from someone claiming to be their grandchild, crying and saying they were in a car accident and arrested, and need $5,000 in bail money sent right now — and begs them not to tell the parents because they'd be furious.",
+    question: "What should your relative do first?",
+    options: [
+      "Hang up and call the grandchild or another family member directly using a known phone number",
+      "Wire the money immediately since a family member is in danger",
+      "Ask the caller detailed personal questions to verify identity over the same call",
+      "Send half the money as a compromise"
+    ],
+    correct: 0,
+    explain: "This is the <b>\"grandparent scam,\"</b> often now enhanced with AI voice cloning from social media clips. The caller relies on panic and secrecy to prevent verification. The safest move is always to hang up and independently contact the family member or another relative through a number you already have — not one the caller provides."
+  },
+  {
+    scenario: "You post a couch for sale online. A buyer says they'll pay $50 over your asking price by check, but a \"shipping company\" needs to be paid first, and instructs you to deposit the check and send the shipping fee via wire transfer before they arrange pickup.",
+    question: "What should raise suspicion here?",
+    options: [
+      "Nothing — overpaying to cover shipping is a common courtesy",
+      "That they want to buy a couch at all",
+      "Paying more than asked, plus wanting money sent before the check has actually cleared",
+      "That the sale is happening online"
+    ],
+    correct: 2,
+    explain: "Overpayment combined with a request to wire money out before a check has fully cleared is a strong fake check scam signature. The check will later bounce, and any money you already sent is gone. A legitimate local buyer for a couch has no reason to overpay or involve a third-party shipping fee paid up front by you."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+const scenarioEl = document.getElementById('scenario');
+const questionEl = document.getElementById('question');
+const optionsEl = document.getElementById('options');
+const explainEl = document.getElementById('explain');
+const nextBtn = document.getElementById('nextBtn');
+const stampEl = document.getElementById('stamp');
+const caseNumberEl = document.getElementById('caseNumber');
+const progressFill = document.getElementById('progressFill');
+const metaProgress = document.getElementById('metaProgress');
+const metaScore = document.getElementById('metaScore');
+const caseArea = document.getElementById('caseArea');
+const resultsEl = document.getElementById('results');
+const scoreBig = document.getElementById('scoreBig');
+const verdictEl = document.getElementById('verdict');
+const resultStamp = document.getElementById('resultStamp');
+const retryBtn = document.getElementById('retryBtn');
+
+function renderCase(){
+  answered = false;
+  const c = cases[current];
+  caseNumberEl.textContent = 'CASE ' + String(current+1).padStart(2,'0');
+  scenarioEl.textContent = c.scenario;
+  questionEl.textContent = c.question;
+  explainEl.classList.remove('show');
+  explainEl.innerHTML = '';
+  nextBtn.classList.remove('show');
+  stampEl.classList.remove('show','right','wrong');
+  stampEl.style.animation = 'none';
+  optionsEl.innerHTML = '';
+
+  const letters = ['A','B','C','D'];
+  c.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = '<span class="option-letter">'+letters[idx]+'</span><span>'+opt+'</span>';
+    btn.addEventListener('click', () => selectOption(idx, btn));
+    optionsEl.appendChild(btn);
+  });
+
+  metaProgress.textContent = 'CASE ' + (current+1) + ' OF ' + cases.length;
+  metaScore.textContent = 'SCORE: ' + score;
+  progressFill.style.width = ((current)/cases.length*100) + '%';
+}
+
+function selectOption(idx, btn){
+  if(answered) return;
+  answered = true;
+  const c = cases[current];
+  const allOptions = optionsEl.querySelectorAll('.option');
+  allOptions.forEach(o => o.disabled = true);
+
+  const isCorrect = idx === c.correct;
+  if(isCorrect){
+    score++;
+    btn.classList.add('correct');
+    stampEl.textContent = 'CAUGHT IT';
+    stampEl.className = 'stamp right';
+  } else {
+    btn.classList.add('incorrect');
+    allOptions[c.correct].classList.add('correct');
+    stampEl.textContent = 'MISSED IT';
+    stampEl.className = 'stamp wrong';
+  }
+  void stampEl.offsetWidth;
+  stampEl.classList.add('show');
+
+  explainEl.innerHTML = explainEl_content(c.explain);
+  explainEl.classList.add('show');
+  nextBtn.classList.add('show');
+  metaScore.textContent = 'SCORE: ' + score;
+  progressFill.style.width = ((current+1)/cases.length*100) + '%';
+}
+
+function explainEl_content(text){
+  return '<b style="color:var(--ink); opacity:.6; display:block; font-family:JetBrains Mono, monospace; font-size:10px; letter-spacing:.1em; margin-bottom:6px;">FIELD NOTES</b>' + text;
+}
+
+nextBtn.addEventListener('click', () => {
+  current++;
+  if(current < cases.length){
+    renderCase();
+  } else {
+    showResults();
+  }
+});
+
+function showResults(){
+  caseArea.style.display = 'none';
+  document.querySelector('.progress-wrap').style.display = 'none';
+  resultsEl.classList.add('show');
+  scoreBig.textContent = score + '/' + cases.length;
+
+  let verdict, stamp;
+  if(score === cases.length){
+    stamp = 'CASE CLOSED — CLEAN RECORD';
+    verdict = "Perfect score. You spotted every tactic — urgency, spoofing, fake checks, and secrecy demands. Keep an eye out for these patterns in real life, not just this file.";
+  } else if(score >= cases.length * 0.7){
+    stamp = 'CASE CLOSED — SOLID WORK';
+    verdict = "Strong instincts. A couple of tactics slipped past — worth rereading the field notes on the ones you missed, since scammers only need one weak spot.";
+  } else if(score >= cases.length * 0.4){
+    stamp = 'CASE REOPENED';
+    verdict = "You're catching some patterns but missing others. The good news: nearly every scam in this file relies on the same five tricks. Review the field rules below before you close this file.";
+  } else {
+    stamp = 'CASE UNSOLVED';
+    verdict = "These tactics are built to be convincing — that's the whole design. Spend a minute with the field rules below; recognizing the pattern matters far more than memorizing any single scam.";
+  }
+  resultStamp.textContent = stamp;
+  verdictEl.textContent = verdict;
+}
+
+retryBtn.addEventListener('click', () => {
+  current = 0;
+  score = 0;
+  caseArea.style.display = 'block';
+  document.querySelector('.progress-wrap').style.display = 'block';
+  resultsEl.classList.remove('show');
+  renderCase();
+});
+
+renderCase();
+</script>
+
+</body>
+</html>
